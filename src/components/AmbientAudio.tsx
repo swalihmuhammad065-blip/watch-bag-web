@@ -85,8 +85,10 @@ function scheduleChord(context: AudioContext, master: GainNode, chordIndex: numb
 export function AmbientAudioProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const nodes = useRef<AmbientNodes | null>(null);
-  const suspendTimer = useRef<ReturnType<typeof window.setTimeout> | null>(null);
-  const scheduleTimer = useRef<ReturnType<typeof window.setInterval> | null>(null);
+  // Browser timer handles are numbers; using that type avoids Node's Timeout
+  // declaration leaking into this client component's refs during production builds.
+  const suspendTimer = useRef<number | null>(null);
+  const scheduleTimer = useRef<number | null>(null);
   const chordIndex = useRef(0);
   const nextChordAt = useRef(0);
 
