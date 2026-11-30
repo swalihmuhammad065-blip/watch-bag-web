@@ -29,8 +29,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <Shell back eyebrow={product.line} title={product.name}>
       <article className="grid gap-8 px-margin py-8 md:grid-cols-2 md:gap-12 md:py-12">
-        <div className="overflow-hidden bg-surface-container-low">
-          <img alt={product.alt} className="aspect-square w-full object-cover" src={product.image} />
+        <div className="space-y-3">
+          <div className="overflow-hidden bg-surface-container-low">
+            <img alt={product.alt} className="aspect-square w-full object-cover" src={product.image} />
+          </div>
+          {product.gallery && product.gallery.length > 1 && (
+            <div aria-label={`${product.name} image gallery`} className="grid grid-cols-4 gap-2">
+              {product.gallery.map((image, index) => (
+                <img
+                  alt={`${product.name}, view ${index + 1}`}
+                  className="aspect-square w-full object-cover bg-surface-container-low"
+                  key={image}
+                  src={image}
+                />
+              ))}
+            </div>
+          )}
         </div>
         <div className="flex flex-col justify-center">
           <p className="font-label-caps text-label-caps uppercase tracking-widest text-secondary">

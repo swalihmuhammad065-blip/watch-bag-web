@@ -1,3 +1,5 @@
+import { gallery as archiveGallery } from "@/lib/gallery";
+
 export type ProductCategory = "watches" | "bags";
 export type ProductTag = "limited" | "new" | "featured";
 
@@ -33,7 +35,7 @@ const PDP_IMAGES = [
   "https://lh3.googleusercontent.com/aida-public/AB6AXuCC7t_OCSNDwwnaqa8f5qssqxLCXO6DvrkDaXN73RA1ywuyIP0CtVEmkTaKmwvzuV984qTlwza8Tk1zFIdbZADQQu5M0UV-etHokdsNQ7L_u-One6htosJ1jwg-LpXYgiPWSMFg8WIQ_Nu2bkWidJSdtyhDX3xdAJq7hLD8yJlKUf4FLtD0gJ6FxgW9fMRfA4oAc937rVIFTyqsSE4N5oe4sjBFsTs1bLnYIK-BnLZs",
 ];
 
-export const products: Product[] = [
+const atelierProducts: Product[] = [
   {
     slug: "chrono-royal-atelier-no-07",
     name: "Chronographe Royal Atelier No. 07",
@@ -496,6 +498,50 @@ export const products: Product[] = [
     ],
   },
 ];
+
+export function productSlug(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const archiveProducts: Product[] = archiveGallery
+  .map((item) => {
+    const slug = productSlug(item.name);
+    if (atelierProducts.some((product) => product.slug === slug)) return null;
+    const isWatch = item.category === "watches";
+    return {
+      slug,
+      name: item.name,
+      line: isWatch ? "Atelier Watch Archive" : "Atelier Leather Archive",
+      detail: isWatch ? "Curated timepiece from the atelier archive" : "Curated leather piece from the atelier archive",
+      meta: item.category,
+      footnote: "Gallery Archive",
+      price: isWatch ? 4500 : 1800,
+      category: item.category,
+      tags: [],
+      material: isWatch ? "steel" : "calfskin",
+      color: "atelier",
+      image: item.src,
+      alt: item.alt,
+      sales: 50,
+      added: 9,
+      rating: 4.8,
+      reviews: 0,
+      description: item.alt,
+      gallery: [item.src],
+      specs: [
+        { label: "Collection", value: item.category === "watches" ? "Watch Archive" : "Leather Archive" },
+        { label: "Source", value: "Atelier Gallery" },
+      ],
+    } satisfies Product;
+  })
+  .filter((product): product is Product => product !== null);
+
+export const products: Product[] = [...atelierProducts, ...archiveProducts];
 
 export function getProduct(slug: string): Product | undefined {
   return products.find((product) => product.slug === slug);

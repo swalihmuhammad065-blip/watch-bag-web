@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
 import { gallery } from "@/lib/gallery";
+import { productSlug } from "@/lib/products";
 
 const filters = [
   { key: "all", label: "All Pieces" },
@@ -69,12 +71,14 @@ export default function GalleryPage() {
             {visible.map((item) => (
               <article className="group flex flex-col" key={item.name}>
                 <div className="relative w-full aspect-[4/5] bg-surface-container-low overflow-hidden">
-                  <img
-                    alt={item.alt}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                    loading="lazy"
-                    src={item.src}
-                  />
+                  <Link aria-label={`View ${item.name}`} className="block h-full w-full" href={`/product/${productSlug(item.name)}`}>
+                    <img
+                      alt={item.alt}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                      loading="lazy"
+                      src={item.src}
+                    />
+                  </Link>
                   <span className="absolute top-2 left-2 px-2 py-0.5 bg-surface-container-lowest/90 backdrop-blur-md font-label-caps text-[9px] uppercase tracking-widest text-on-surface">
                     {item.category === "watches" ? "Timepiece" : "Leather"}
                   </span>

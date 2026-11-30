@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
 import { gallery } from "@/lib/gallery";
+import { productSlug } from "@/lib/products";
 
 type Product = {
   name: string;
@@ -606,7 +607,7 @@ export default function ShopPage() {
             {visibleProducts.map((product) => (
               <article className="product-item flex flex-col group" key={product.name}>
                 <div className="relative w-full aspect-[4/5] bg-surface-container-low overflow-hidden">
-                  <Link className="block w-full h-full" href="/product-details">
+                  <Link className="block w-full h-full" href={`/product/${productSlug(product.name)}`}>
                     <img
                       alt={product.alt}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
