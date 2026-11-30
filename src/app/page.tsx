@@ -1,77 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
+import { useToast } from "@/components/Toast";
+import { useCart } from "@/lib/cart";
+import { products, moneyShort, type Product } from "@/lib/products";
 
-const featured = [
-  {
-    name: "Chronographe No. IV",
-    line: "Swiss Caliber 714",
-    detail: "Rose Gold • Onyx Dial • 72h Reserve",
-    price: "$4,850",
-    rating: 5,
-    reviews: 28,
-    badge: { text: "Numbered 12/50", className: "bg-primary text-on-primary" },
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAJc-3bdBUSwkXrMQkZvSDl-DYbjNopCV0ifWkbflNwadC8JXFbgiAZJXZ1PuIoTluNimXaUSHV4LmHXKeoVlEgSUty0_FzkrtYRBk7rl6XV7jOAd3DO-zOhPOHtoZwLk-IFSEbudaCFx6z5SZ3ZoplRl6t1VxAN_12QQdZ-V7CWrtn-843eVpYYub3LjxhsQMEAfpXtCp3wPoK-dZyFdQ01Yj9Kw7aUOmVM2DBZqo2",
-    alt: "Macro luxury catalog photo of the Atelier Chronographe No. IV watch with deep obsidian onyx dial, 18k rose gold sub-dials, sapphire tachymeter bezel, resting against a muted beige sandstone background with delicate lighting.",
-  },
-  {
-    name: "Le Sac De Voyage 48H",
-    line: "Firenze Cuoio",
-    detail: "Full-grain Italian Calfskin • Brass Fasteners",
-    price: "$1,920",
-    rating: 5,
-    reviews: 44,
-    badge: { text: "Artisanal Bespoke", className: "bg-secondary-fixed text-on-secondary-fixed" },
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCk0VvZTtARwq-mu3hwKon3vo8iGpdzgwOjVlz9EOnSOzERzwlFBuoz4MBa1fmA8Vh0HS23Z0pz5YYtXI484FfhHG3d7L_BlnhQB4uF3OxPny4iXFTM0qEihSnKAJ-kx7HUPezh_dfo2ZGEyVPYDu5i5Mbf09sG6rbkvBiRIxFE9ejRvtFQbVr7MeJ2ekMHTheCdO_-rzYnqCVbP2LJ3ONjV_VURMCFXtp3moABoUsE",
-    alt: "Studio catalog photograph of a weekend travel duffle bag in deep cognac vegetable-tanned Tuscan leather, solid antique brass zippers, rolled handles, edge-painted detailing, isolated against a crisp light neutral background.",
-  },
-  {
-    name: "L'Élégance Automatique",
-    line: "Geneva Hallmark",
-    detail: "Exhibition Caseback • Ceramic Bezel",
-    price: "$3,400",
-    rating: 4.5,
-    reviews: 19,
-    badge: null,
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCeLZv8Ymi2zjPLpLyKbzNidH8fonF7C7j9ZTH-V3xmmDF9X9qazgduWCw2XWgI46LsDpeeXeby7Y2OH-4GJNd0SXhxfEm9PQNAVHKrehUcIeuNkaYgF6FLbfWY7gkGsURN3xIdFExydqBCQvwtfJQbEgMo1J38JQgGV71_9S39D9guOodCP_87fqPa3BdPKF6j1Mny5eNoJzLBOoOe_uX4BFjZ6TUdu-JymwN18jsN",
-    alt: "Editorial close up portrait of an ultra-sleek minimalist automatic dress watch with ivory white enamel face, blue steel hands, and a mirror-polished ceramic bezel mounted on a genuine matte black alligator strap.",
-  },
-  {
-    name: "The Florentine Saddle Bag",
-    line: "Equestrian Line",
-    detail: "Saddle Stitching • 24k Gilt Clasp",
-    price: "$1,450",
-    rating: 5,
-    reviews: 31,
-    badge: null,
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuA0wawt21RBRTOBCT3vgn3aFcUYIcb-SYpEiv7s9BiN2yPH5IYBsH4Z73H-dHUDog2Qk82AdfNVOHsY_DAMwyRa9xOR70UZLr9YJ0Q9TCF6krTGxYz65iyI-DaFcllTN4yl432qInoXvmo7wQ-PDpayslXsWRlyBlwSU0xVZiuqlOX4rO1-YlVcyJfR4_70ZUz0Y102WF54F2f_Kwvmlnh4Z78rOy5xuHb-ptF67Zm_",
-    alt: "Editorial product still of an equestrian-inspired saddle shoulder bag in warm amber saddle leather, featuring a hand-hammered 24k gold turn-lock clasp, hand-burnished edge detail, set against a calm minimalist ivory backdrop.",
-  },
+const pills = [
+  { key: "all", label: "All Editions" },
+  { key: "watches", label: "Chronographs" },
+  { key: "bags", label: "Leatherwork" },
+  { key: "limited", label: "Limited (1/50)" },
 ];
-
-const pills = ["All Editions", "Chronographs", "Leatherwork", "Limited (1/50)"];
 
 export default function HomePage() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [lookbookOpen, setLookbookOpen] = useState(false);
-  const [toast, setToast] = useState("");
   const [saved, setSaved] = useState<Record<string, boolean>>({});
-  const [activePill, setActivePill] = useState(0);
+  const [activePill, setActivePill] = useState("all");
   const [subscribed, setSubscribed] = useState(false);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { toast } = useToast();
+  const { add } = useCart();
 
-  function showToast(message: string) {
-    setToast(message);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(""), 3000);
-  }
+  const curated = useMemo(() => {
+    const base = products;
+    if (activePill === "watches") return base.filter((product) => product.category === "watches");
+    if (activePill === "bags") return base.filter((product) => product.category === "bags");
+    if (activePill === "limited") return base.filter((product) => product.tags.includes("limited"));
+    return base;
+  }, [activePill]);
+
+  useEffect(() => {
+    if (!lookbookOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setLookbookOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [lookbookOpen]);
 
   function scrollCarousel(direction: number) {
     trackRef.current?.scrollBy({ left: direction * 290, behavior: "smooth" });
@@ -137,22 +105,29 @@ export default function HomePage() {
         {/* Lookbook Modal Overlay */}
         {lookbookOpen && (
           <div
-            className="fixed inset-0 z-50 bg-primary/80 backdrop-blur-md flex items-center justify-center p-margin"
+            className="fixed inset-0 z-50 bg-primary/80 backdrop-blur-md flex items-center justify-center p-margin animate-fade-in"
             onClick={(e) => {
               if (e.target === e.currentTarget) setLookbookOpen(false);
             }}
           >
-            <div className="bg-surface text-on-surface w-full max-w-md p-6 shadow-2xl relative">
+            <div
+              aria-labelledby="lookbook-title"
+              aria-modal="true"
+              className="bg-surface text-on-surface w-full max-w-md p-6 shadow-2xl relative animate-scale-in max-h-[85vh] overflow-y-auto"
+              role="dialog"
+            >
               <div className="flex items-center justify-between pb-4">
                 <div className="flex flex-col">
                   <span className="font-label-caps text-label-caps text-on-surface-variant uppercase">
                     Archive Folio
                   </span>
-                  <h3 className="font-headline-sm text-headline-sm">Autumn / Winter Edition</h3>
+                  <h3 className="font-headline-sm text-headline-sm" id="lookbook-title">
+                    Autumn / Winter Edition
+                  </h3>
                 </div>
                 <button
                   aria-label="Close lookbook"
-                  className="w-10 h-10 flex items-center justify-center text-on-surface hover:text-primary"
+                  className="w-11 h-11 flex items-center justify-center text-on-surface hover:text-primary"
                   onClick={() => setLookbookOpen(false)}
                   type="button"
                 >
@@ -170,13 +145,13 @@ export default function HomePage() {
                 A private glance at master horologists and leather artisans at work between Geneva
                 and Florence. 42 curated plates of uncompromising craft.
               </p>
-              <button
-                className="w-full h-11 bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-widest hover:opacity-90 transition-opacity"
-                onClick={() => showToast("Monograph download queued for your device.")}
-                type="button"
+              <Link
+                className="w-full h-11 bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-widest hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                href="/contact"
               >
-                Download Monograph (PDF 18MB)
-              </button>
+                <span>Request the Monograph</span>
+                <Icon className="text-[16px]" name="arrow_forward" />
+              </Link>
             </div>
           </div>
         )}
@@ -301,18 +276,19 @@ export default function HomePage() {
             </div>
 
             <div className="flex items-center space-x-2 overflow-x-auto pb-1 no-scrollbar text-on-surface">
-              {pills.map((pill, index) => (
+              {pills.map((pill) => (
                 <button
-                  className={`px-3.5 py-1.5 font-label-caps text-label-caps uppercase tracking-widest transition-all ${
-                    activePill === index
+                  aria-pressed={activePill === pill.key}
+                  className={`px-3.5 py-2 min-h-[36px] font-label-caps text-label-caps uppercase tracking-widest transition-all ${
+                    activePill === pill.key
                       ? "bg-primary text-on-primary"
                       : "bg-surface-container-low text-on-surface hover:bg-surface-container"
                   }`}
-                  key={pill}
-                  onClick={() => setActivePill(index)}
+                  key={pill.key}
+                  onClick={() => setActivePill(pill.key)}
                   type="button"
                 >
-                  {pill}
+                  {pill.label}
                 </button>
               ))}
             </div>
@@ -325,24 +301,37 @@ export default function HomePage() {
             className="flex gap-4 px-margin overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar"
             ref={trackRef}
           >
-            {featured.map((product) => (
+            {curated.map((product: Product) => (
               <div
                 className="snap-start shrink-0 w-[275px] sm:w-[300px] flex flex-col bg-surface-container-lowest shadow-sm hover:shadow-lg transition-all duration-300"
-                key={product.name}
+                key={product.slug}
               >
                 <div className="relative w-full aspect-square bg-surface-container-low overflow-hidden group">
-                  <img
-                    alt={product.alt}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    src={product.image}
-                  />
+                  <Link
+                    aria-label={`View ${product.name}`}
+                    className="block w-full h-full"
+                    href={`/product/${product.slug}`}
+                  >
+                    <img
+                      alt={product.alt}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      decoding="async"
+                      loading="lazy"
+                      src={product.image}
+                    />
+                  </Link>
                   <button
-                    aria-label="Save to Wishlist"
-                    className="wishlist-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-surface-container-lowest/80 backdrop-blur-md flex items-center justify-center text-on-surface hover:text-primary transition-all shadow-sm"
+                    aria-pressed={Boolean(saved[product.slug])}
+                    aria-label={
+                      saved[product.slug]
+                        ? `Remove ${product.name} from your curation list`
+                        : `Save ${product.name} to your curation list`
+                    }
+                    className="wishlist-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/80 backdrop-blur-md flex items-center justify-center text-on-surface hover:text-primary transition-all shadow-sm"
                     onClick={() => {
-                      const isSaved = !saved[product.name];
-                      setSaved((prev) => ({ ...prev, [product.name]: isSaved }));
-                      showToast(
+                      const isSaved = !saved[product.slug];
+                      setSaved((prev) => ({ ...prev, [product.slug]: isSaved }));
+                      toast(
                         isSaved
                           ? "Piece saved to your private curation list."
                           : "Item removed from your curation list.",
@@ -352,8 +341,8 @@ export default function HomePage() {
                   >
                     <Icon
                       className="text-[16px]"
-                      fill={saved[product.name] ? 1 : 0}
-                      name={saved[product.name] ? "bookmark" : "bookmark_border"}
+                      fill={saved[product.slug] ? 1 : 0}
+                      name={saved[product.slug] ? "bookmark" : "bookmark_border"}
                     />
                   </button>
                   {product.badge && (
@@ -370,6 +359,7 @@ export default function HomePage() {
                     <div className="flex items-center space-x-1 text-secondary mb-1">
                       {[0, 1, 2, 3, 4].map((star) => (
                         <Icon
+                          aria-hidden="true"
                           className="text-[14px]"
                           fill={product.rating - star >= 1 ? 1 : product.rating - star >= 0.5 ? 0.5 : 0}
                           key={star}
@@ -384,7 +374,9 @@ export default function HomePage() {
                       {product.line}
                     </span>
                     <h4 className="font-title text-title text-on-surface font-semibold tracking-tight">
-                      {product.name}
+                      <Link className="hover:text-primary transition-colors" href={`/product/${product.slug}`}>
+                        {product.name}
+                      </Link>
                     </h4>
                     <p className="font-caption text-caption text-on-surface-variant line-clamp-1 mt-0.5">
                       {product.detail}
@@ -397,21 +389,30 @@ export default function HomePage() {
                         Acquisition
                       </span>
                       <span className="font-price-lg text-price-lg font-medium text-primary">
-                        {product.price}
+                        {moneyShort(product.price)}
                       </span>
                     </div>
                     <button
-                      className="quick-add-btn h-10 px-3.5 bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider flex items-center space-x-1.5 hover:bg-on-surface-variant transition-colors active:scale-95"
-                      onClick={() => showToast(`${product.name} added to your boutique reservation.`)}
+                      className="quick-add-btn h-11 px-4 bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider flex items-center space-x-1.5 hover:bg-on-surface-variant transition-colors active:scale-95"
+                      onClick={() => {
+                        add(product.slug);
+                        toast(`${product.name} added to your bag.`);
+                      }}
                       type="button"
                     >
                       <Icon className="text-[15px]" name="shopping_bag" />
-                      <span>Reserve</span>
+                      <span>Add</span>
                     </button>
                   </div>
                 </div>
               </div>
             ))}
+
+            {curated.length === 0 && (
+              <p className="font-body-md text-body-md text-on-surface-variant px-margin">
+                No pieces in this edition yet — try another filter.
+              </p>
+            )}
           </div>
         </section>
 
@@ -589,7 +590,7 @@ export default function HomePage() {
               onSubmit={(e) => {
                 e.preventDefault();
                 setSubscribed(true);
-                showToast("Bespoke allocation request lodged successfully.");
+                toast("Bespoke allocation request lodged successfully.");
               }}
             >
               <input
@@ -699,15 +700,6 @@ export default function HomePage() {
           </div>
         </footer>
 
-        {/* Toast Notification for Quick Reserve */}
-        <div
-          className={`fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-primary text-on-primary px-5 py-3 shadow-2xl flex items-center space-x-3 transition-all duration-300 ${
-            toast ? "opacity-100 translate-y-0" : "opacity-0 pointer-events-none translate-y-4"
-          }`}
-        >
-          <Icon className="text-[18px] text-secondary-fixed" name="check_circle" />
-          <span className="font-caption text-caption tracking-wider">{toast || "Item reserved in your private bag."}</span>
-        </div>
       </div>
     </Shell>
   );

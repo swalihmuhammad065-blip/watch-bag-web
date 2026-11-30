@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
 import { WHATSAPP_NUMBER, waLink } from "@/lib/assets";
@@ -42,33 +42,12 @@ function WhatsAppIcon({ className = "w-4 h-4 fill-current" }: { className?: stri
 
 export default function CheckoutPage() {
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const nameRef = useRef<HTMLInputElement>(null);
-  const phoneRef = useRef<HTMLInputElement>(null);
-  const addressRef = useRef<HTMLInputElement>(null);
-  const cityRef = useRef<HTMLInputElement>(null);
 
   function placeOrder() {
-    const name = nameRef.current?.value || "Guest";
-    const phone = phoneRef.current?.value || "8848407135";
-    const address = addressRef.current?.value || "Geneva";
-    const city = cityRef.current?.value || "Geneva";
-
     const message = encodeURIComponent(
       "Hello Atelier Luxury Concierge,\n\n" +
-        "I wish to place an order directly:\n" +
-        "• Client: " +
-        name +
-        "\n" +
-        "• Contact: " +
-        phone +
-        "\n" +
-        "• Destination: " +
-        address +
-        ", " +
-        city +
-        "\n" +
-        "• Total Amount: $7,210.00 USD (3 items)\n" +
-        "• Transit: VIP Insured Courier\n\n" +
+        "I wish to place an order for my selection:\n" +
+        "• Bag Dossier: 3 pieces totaling $7,210.00 USD\n\n" +
         "Please confirm reservation and payment coordinates.",
     );
 
@@ -205,200 +184,6 @@ export default function CheckoutPage() {
                 </div>
               </div>
             )}
-          </div>
-        </section>
-
-        {/* Express Client & Delivery Registry */}
-        <section className="px-margin my-3">
-          <div className="bg-surface-container-lowest p-5 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <span className="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-widest">
-                Client Dossier
-              </span>
-              <span className="font-caption text-caption text-secondary flex items-center space-x-1">
-                <Icon className="text-[14px]" name="verified" />
-                <span>Verified Client: +91 8848407135</span>
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block font-label-caps text-label-caps uppercase text-on-surface-variant mb-1.5" htmlFor="clientName">
-                  Full Legal Name
-                </label>
-                <input
-                  className="w-full bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none transition-colors"
-                  defaultValue="Lord Alexander Vance"
-                  id="clientName"
-                  ref={nameRef}
-                  type="text"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-label-caps text-label-caps uppercase text-on-surface-variant mb-1.5" htmlFor="clientPhone">
-                    WhatsApp / Mobile
-                  </label>
-                  <input
-                    className="w-full bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none transition-colors"
-                    defaultValue="+91 8848407135"
-                    id="clientPhone"
-                    ref={phoneRef}
-                    type="tel"
-                  />
-                </div>
-                <div>
-                  <label className="block font-label-caps text-label-caps uppercase text-on-surface-variant mb-1.5" htmlFor="clientEmail">
-                    Email Dispatch
-                  </label>
-                  <input
-                    className="w-full bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none transition-colors"
-                    defaultValue="a.vance@atelier-vault.ch"
-                    id="clientEmail"
-                    type="email"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-label-caps text-label-caps uppercase text-on-surface-variant mb-1.5" htmlFor="clientAddress">
-                  Destination Address
-                </label>
-                <input
-                  className="w-full bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none transition-colors"
-                  defaultValue="44 Rue du Rhône, Private Residence"
-                  id="clientAddress"
-                  ref={addressRef}
-                  type="text"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="block font-label-caps text-label-caps uppercase text-on-surface-variant mb-1.5" htmlFor="clientCity">
-                    City
-                  </label>
-                  <input
-                    className="w-full bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none transition-colors"
-                    defaultValue="Geneva"
-                    id="clientCity"
-                    ref={cityRef}
-                    type="text"
-                  />
-                </div>
-                <div>
-                  <label className="block font-label-caps text-label-caps uppercase text-on-surface-variant mb-1.5" htmlFor="clientZip">
-                    Postal Code
-                  </label>
-                  <input
-                    className="w-full bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none transition-colors"
-                    defaultValue="1204"
-                    id="clientZip"
-                    type="text"
-                  />
-                </div>
-                <div>
-                  <label className="block font-label-caps text-label-caps uppercase text-on-surface-variant mb-1.5" htmlFor="clientCountry">
-                    Country
-                  </label>
-                  <input
-                    className="w-full bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none transition-colors"
-                    defaultValue="Switzerland"
-                    id="clientCountry"
-                    type="text"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Shipping Protocol */}
-        <section className="px-margin my-3">
-          <div className="bg-surface-container-lowest p-5 shadow-sm">
-            <span className="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-widest block mb-3">
-              Transit Logistics
-            </span>
-            <div className="space-y-2.5">
-              <label className="flex items-start p-3 bg-surface-container-low cursor-pointer transition-all hover:bg-surface-container">
-                <input className="mt-1 accent-primary w-4 h-4 cursor-pointer" defaultChecked name="shippingMethod" type="radio" value="courier" />
-                <div className="ml-3 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-title text-title text-on-surface">VIP Insured Air Courier</span>
-                    <span className="font-label-caps text-label-caps text-secondary uppercase font-semibold">
-                      Complimentary
-                    </span>
-                  </div>
-                  <p className="font-body-md text-body-md text-on-surface-variant font-light text-sm mt-0.5">
-                    Armored 2-3 business day hand delivery with white-glove unboxing.
-                  </p>
-                </div>
-              </label>
-
-              <label className="flex items-start p-3 bg-surface-container-low cursor-pointer transition-all hover:bg-surface-container">
-                <input className="mt-1 accent-primary w-4 h-4 cursor-pointer" name="shippingMethod" type="radio" value="pickup" />
-                <div className="ml-3 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-title text-title text-on-surface">Geneva Atelier Vault Pickup</span>
-                    <span className="font-caption text-caption text-on-surface-variant uppercase">
-                      By Appointment
-                    </span>
-                  </div>
-                  <p className="font-body-md text-body-md text-on-surface-variant font-light text-sm mt-0.5">
-                    Private reception & champagne tasting at Rue du Rhône salon.
-                  </p>
-                </div>
-              </label>
-            </div>
-          </div>
-        </section>
-
-        {/* Payment Archetype */}
-        <section className="px-margin my-3">
-          <div className="bg-surface-container-lowest p-5 shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <span className="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-widest">
-                Settlement Route
-              </span>
-              <span className="font-caption text-caption text-secondary font-medium">
-                WhatsApp Integrated
-              </span>
-            </div>
-            <div className="space-y-2.5">
-              <label className="flex items-start p-3.5 bg-surface-container cursor-pointer">
-                <input className="mt-1 accent-primary w-4 h-4 cursor-pointer" defaultChecked name="paymentOption" type="radio" value="whatsapp_wire" />
-                <div className="ml-3 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-title text-title text-on-surface flex items-center space-x-1.5">
-                      <span>WhatsApp Wire / Direct Settlement</span>
-                    </span>
-                    <span className="bg-secondary-container text-on-secondary-container px-2 py-0.5 font-label-caps text-label-caps uppercase font-semibold">
-                      Recommended
-                    </span>
-                  </div>
-                  <p className="font-body-md text-body-md text-on-surface-variant text-sm mt-1">
-                    Direct transfer via WhatsApp Concierge (+91 8848407135). Instant invoice & bank
-                    details provided immediately in chat.
-                  </p>
-                </div>
-              </label>
-
-              <label className="flex items-start p-3.5 bg-surface-container-low cursor-pointer hover:bg-surface-container">
-                <input className="mt-1 accent-primary w-4 h-4 cursor-pointer" name="paymentOption" type="radio" value="card_pay" />
-                <div className="ml-3 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-title text-title text-on-surface">Card / Apple Pay Checkout</span>
-                    <span className="font-caption text-caption text-on-surface-variant">
-                      Global Merchant
-                    </span>
-                  </div>
-                  <p className="font-body-md text-body-md text-on-surface-variant text-sm mt-1">
-                    Secure online payment link forwarded through certified Atelier gateway.
-                  </p>
-                </div>
-              </label>
-            </div>
           </div>
         </section>
 

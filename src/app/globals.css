@@ -3,16 +3,27 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
   html,
   body {
-    width: 100vw;
+    width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #f9f9fa;
+    background-color: #f8f5ee;
   }
 
   body {
     overscroll-behavior-y: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
 
   .pb-safe {
@@ -31,8 +42,52 @@
     margin-bottom: 0 !important;
   }
 
+  .shell-content > :first-child {
+    margin-top: 0 !important;
+  }
+
+  .shell-content > :last-child {
+    margin-bottom: 0 !important;
+  }
+
   ::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Offsets the fixed header: 4rem bar on mobile, +40px desktop nav row, +notch inset */
+.app-main {
+  padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 1024px) {
+  .app-main {
+    padding-top: calc(6.5rem + env(safe-area-inset-top, 0px));
+  }
+
+  html {
+    scroll-padding-top: 7.5rem;
+  }
+}
+
+/* Design-system gutters: margin (mobile) / margin-tablet / margin-desktop */
+@media (min-width: 768px) {
+  .px-margin,
+  .p-margin,
+  .pl-margin,
+  .pr-margin {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .px-margin,
+  .p-margin,
+  .pl-margin,
+  .pr-margin {
+    padding-left: 5rem;
+    padding-right: 5rem;
   }
 }
 
@@ -46,5 +101,63 @@
   .no-scrollbar::-webkit-scrollbar,
   .scrollbar-none::-webkit-scrollbar {
     display: none;
+  }
+
+  .animate-toast-in {
+    animation: toast-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 200ms ease-out both;
+  }
+
+  .animate-scale-in {
+    animation: scale-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

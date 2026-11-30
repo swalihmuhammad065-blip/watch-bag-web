@@ -7,7 +7,8 @@ type IconProps = {
 export default function Icon({ name, className = "", fill }: IconProps) {
   return (
     <span
-      className={`material-symbols-outlined ${className}`}
+      aria-hidden="true"
+      className={`material-symbols-outlined select-none ${className}`}
       style={fill !== undefined ? { fontVariationSettings: `'FILL' ${fill}` } : undefined}
     >
       {name}

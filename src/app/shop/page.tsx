@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
+import { gallery } from "@/lib/gallery";
 
 type Product = {
   name: string;
@@ -20,7 +21,7 @@ type Product = {
   added: number;
 };
 
-const products: Product[] = [
+const baseProducts: Product[] = [
   {
     name: "Chrono Royal 41mm",
     meta: "41mm • Titanium / Slate",
@@ -143,17 +144,263 @@ const products: Product[] = [
   },
 ];
 
+type ArchiveEntry = {
+  name: string;
+  price: number;
+  meta: string;
+  material: string;
+  footnote: string;
+  extra?: string[];
+  sales: number;
+  added: number;
+  badge?: { text: string; className: string };
+};
+
+const archiveEntries: ArchiveEntry[] = [
+  {
+    name: "Brown Leather Weekender",
+    price: 2400,
+    meta: "Weekender • Brass Hardware",
+    material: "calfskin",
+    footnote: "Salon Exclusive",
+    sales: 96,
+    added: 14,
+    badge: { text: "Bestseller", className: "bg-surface-container-lowest text-on-surface shadow-xs" },
+  },
+  {
+    name: "Richard Mille Panda",
+    price: 48500,
+    meta: "Tonneau • Green Sapphire",
+    material: "titanium",
+    footnote: "Edition 1/50",
+    extra: ["limited"],
+    sales: 47,
+    added: 18,
+    badge: { text: "Limited Run", className: "bg-primary text-on-primary" },
+  },
+  {
+    name: "Coach Burgundy Shoulder Bag",
+    price: 1150,
+    meta: "Crescent • Gold Hardware",
+    material: "calfskin",
+    footnote: "Gift Boxed",
+    sales: 88,
+    added: 11,
+  },
+  {
+    name: "Gold Roman Dial Watch",
+    price: 3900,
+    meta: "36mm • Gold Bracelet",
+    material: "gold",
+    footnote: "Roman Index",
+    sales: 71,
+    added: 6,
+  },
+  {
+    name: "Sabyasachi Panther Handbag",
+    price: 3200,
+    meta: "Top Handle • Panther",
+    material: "calfskin",
+    footnote: "Maison Atelier",
+    sales: 64,
+    added: 16,
+    badge: { text: "Archive", className: "bg-secondary-container text-on-secondary-container" },
+  },
+  {
+    name: "Burker Gold Watch",
+    price: 4600,
+    meta: "Tonneau • Slate Dial",
+    material: "gold",
+    footnote: "Gold Bracelet",
+    sales: 59,
+    added: 9,
+  },
+  {
+    name: "Tommy Hilfiger Chronograph",
+    price: 2750,
+    meta: "Skeleton • Gunmetal",
+    material: "steel",
+    footnote: "Chronograph",
+    sales: 77,
+    added: 13,
+  },
+  {
+    name: "Richard Mille Ruby Skeleton",
+    price: 62000,
+    meta: "Skeleton • Rubies",
+    material: "gold",
+    footnote: "Edition 1/50",
+    extra: ["limited"],
+    sales: 38,
+    added: 19,
+    badge: { text: "Piece Unique", className: "bg-primary text-on-primary" },
+  },
+  {
+    name: "Orlisse Shoulder Bag",
+    price: 1450,
+    meta: "Crescent • Ring Clasp",
+    material: "calfskin",
+    footnote: "New Arrival",
+    extra: ["new"],
+    sales: 52,
+    added: 17,
+    badge: { text: "New", className: "bg-secondary-container text-on-secondary-container" },
+  },
+  {
+    name: "Patek Philippe Annual Calendar",
+    price: 24500,
+    meta: "Rose Gold • Alligator",
+    material: "gold",
+    footnote: "Geneve Seal",
+    sales: 44,
+    added: 10,
+  },
+  {
+    name: "LunaBelle Tweed Duffle",
+    price: 1980,
+    meta: "Herringbone Tweed",
+    material: "calfskin",
+    footnote: "Paris Salon",
+    sales: 69,
+    added: 12,
+  },
+  {
+    name: "Rolex Datejust Green",
+    price: 12400,
+    meta: "41mm • Jubilee Bracelet",
+    material: "steel",
+    footnote: "Fluted Bezel",
+    sales: 83,
+    added: 15,
+    badge: { text: "Bestseller", className: "bg-surface-container-lowest text-on-surface shadow-xs" },
+  },
+  {
+    name: "Green Leather Travel Duffle",
+    price: 1760,
+    meta: "Travel • Brass Buckles",
+    material: "calfskin",
+    footnote: "New Arrival",
+    extra: ["new"],
+    sales: 57,
+    added: 17,
+  },
+  {
+    name: "Gold Chocolate Dial Watch",
+    price: 3450,
+    meta: "Square • Crystal Bracelet",
+    material: "gold",
+    footnote: "Chocolat Cadran",
+    sales: 61,
+    added: 7,
+  },
+  {
+    name: "Olive Canvas Field Bag",
+    price: 980,
+    meta: "Field • Canvas & Leather",
+    material: "calfskin",
+    footnote: "Atelier Field",
+    sales: 49,
+    added: 5,
+  },
+  {
+    name: "Michael Kors Rose Gold Watch",
+    price: 1250,
+    meta: "Rose Gold • Crystal",
+    material: "gold",
+    footnote: "Gift Boxed",
+    sales: 91,
+    added: 8,
+  },
+  {
+    name: "Poedagar Sapphire Watch",
+    price: 1890,
+    meta: "Black Dial • Leather",
+    material: "steel",
+    footnote: "Sapphire Crystal",
+    sales: 66,
+    added: 11,
+  },
+  {
+    name: "Richard Mille Phoenix and Dragon",
+    price: 88000,
+    meta: "RM 57-01 • Hand-Engraved",
+    material: "gold",
+    footnote: "Edition 1/50",
+    extra: ["limited"],
+    sales: 31,
+    added: 20,
+    badge: { text: "Piece Unique", className: "bg-primary text-on-primary" },
+  },
+  {
+    name: "Richard Mille Chronograph",
+    price: 34000,
+    meta: "Tonneau • Rubber Strap",
+    material: "steel",
+    footnote: "Edition 1/50",
+    extra: ["limited"],
+    sales: 42,
+    added: 18,
+  },
+  {
+    name: "Patek Philippe Nautilus Green",
+    price: 42000,
+    meta: "Green Dial • Steel",
+    material: "steel",
+    footnote: "Geneve Seal",
+    sales: 53,
+    added: 19,
+    badge: { text: "Archive", className: "bg-secondary-container text-on-secondary-container" },
+  },
+  {
+    name: "Brown Leather Car Duffel",
+    price: 2650,
+    meta: "Barrel • Buckle Straps",
+    material: "calfskin",
+    footnote: "Salon Exclusive",
+    sales: 74,
+    added: 4,
+  },
+];
+
+const galleryProducts: Product[] = gallery.map((item) => {
+  const entry = archiveEntries.find((candidate) => candidate.name === item.name);
+  const isWatch = item.category === "watches";
+  const price = entry?.price ?? (isWatch ? 4500 : 1800);
+
+  return {
+    name: item.name,
+    meta: entry?.meta ?? (isWatch ? "Automatic • Swiss Movement" : "Full-Grain Leather"),
+    price,
+    priceLabel: `$${price.toLocaleString("en-US")}`,
+    footnote: entry?.footnote ?? "Gallery Archive",
+    categories: [item.category, ...(entry?.extra ?? [])],
+    material: entry?.material ?? (isWatch ? "steel" : "calfskin"),
+    badge: entry?.badge,
+    image: item.src,
+    alt: item.alt,
+    sales: entry?.sales ?? 50,
+    added: entry?.added ?? 9,
+  };
+});
+
+const products: Product[] = [...baseProducts, ...galleryProducts];
+
+function countCategory(key: string) {
+  return String(products.filter((product) => product.categories.includes(key)).length);
+}
+
 const categories = [
-  { key: "all", label: "All Pieces", count: "48" },
-  { key: "watches", label: "Chronographs & Watches", count: "26" },
-  { key: "bags", label: "Artisanal Bags", count: "22" },
-  { key: "limited", label: "Limited Edition", count: "6", accent: true },
-  { key: "new", label: "New Arrivals" },
+  { key: "all", label: "All Pieces", count: String(products.length) },
+  { key: "watches", label: "Chronographs & Watches", count: countCategory("watches") },
+  { key: "bags", label: "Artisanal Bags", count: countCategory("bags") },
+  { key: "limited", label: "Limited Edition", count: countCategory("limited"), accent: true },
+  { key: "new", label: "New Arrivals", count: countCategory("new") },
 ];
 
 const materials = [
   { key: "calfskin", label: "Full-Grain Calfskin" },
   { key: "titanium", label: "Titanium Grade 5" },
+  { key: "steel", label: "Surgical Steel" },
   { key: "gold", label: "18k Rose Gold" },
   { key: "alligator", label: "Bespoke Alligator" },
 ];
@@ -445,7 +692,7 @@ export default function ShopPage() {
             <Icon className="text-[16px]" name="sync" />
           </div>
           <span className="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-widest">
-            Displaying {visibleProducts.length} of 48 Archive Creations
+            Displaying {visibleProducts.length} of {products.length} Archive Creations
           </span>
           <button
             className="mt-space-sm px-space-lg py-2.5 bg-surface-container-lowest hover:bg-surface-container text-primary font-label-caps text-label-caps uppercase tracking-widest shadow-sm transition-colors"

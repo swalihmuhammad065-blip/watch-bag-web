@@ -7,7 +7,6 @@ type ShellProps = {
   eyebrow?: string;
   back?: boolean;
   showBag?: boolean;
-  bagCount?: number;
   nav?: boolean;
   mainClassName?: string;
   children: ReactNode;
@@ -18,18 +17,17 @@ export default function Shell({
   eyebrow = "Collection",
   back = false,
   showBag = true,
-  bagCount = 2,
   nav = true,
   mainClassName = "",
   children,
 }: ShellProps) {
   return (
     <>
-      <Header back={back} bagCount={bagCount} eyebrow={eyebrow} showBag={showBag} title={title} />
+      <Header back={back} eyebrow={eyebrow} showBag={showBag} title={title} />
       <main
-        className={`flex-1 w-full bg-surface pt-16 ${mainClassName || (nav ? "pb-24" : "")}`}
+        className={`flex-1 w-full bg-surface app-main ${mainClassName || (nav ? "pb-24 lg:pb-16" : "")}`}
       >
-        {children}
+        <div className="shell-content mx-auto w-full max-w-7xl">{children}</div>
       </main>
       {nav && <BottomNav />}
     </>
