@@ -8,9 +8,7 @@ export const primaryNav: NavLink[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/shop", label: "Shop", icon: "watch" },
   { href: "/gallery", label: "Gallery", icon: "photo_library" },
-  { href: "/product-details", label: "Details", icon: "diamond" },
   { href: "/cart", label: "Cart", icon: "local_mall" },
-  { href: "/checkout", label: "Checkout", icon: "credit_card" },
   { href: "/contact", label: "Contact", icon: "mail" },
 ];
 

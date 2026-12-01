@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
 import { useToast } from "@/components/Toast";
-import { useCart } from "@/lib/cart";
+import CartQuantityControl from "@/components/CartQuantityControl";
+import WishlistToggleButton from "@/components/WishlistToggleButton";
 import { products, moneyShort, type Product } from "@/lib/products";
 
 const pills = [
@@ -18,11 +20,12 @@ const pills = [
 export default function HomePage() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [lookbookOpen, setLookbookOpen] = useState(false);
-  const [saved, setSaved] = useState<Record<string, boolean>>({});
   const [activePill, setActivePill] = useState("all");
   const [subscribed, setSubscribed] = useState(false);
   const { toast } = useToast();
-  const { add } = useCart();
+  const handleWishlistToggle = useCallback((willBeSaved: boolean) => {
+    toast(willBeSaved ? "Piece saved to your private curation list." : "Item removed from your curation list.");
+  }, [toast]);
 
   const curated = useMemo(() => {
     const base = products;
@@ -59,12 +62,15 @@ export default function HomePage() {
         {/* Editorial Hero Section */}
         <section className="relative w-full overflow-hidden bg-primary text-on-primary">
           <div className="relative w-full h-[520px] sm:h-[600px] flex flex-col justify-end p-margin pb-10">
-            <div
-              className="absolute inset-0 bg-cover bg-center opacity-55 scale-100 transition-transform duration-1000 ease-out"
-              style={{
-                backgroundImage:
-                  "url('https://lh3.googleusercontent.com/aida-public/AB6AXuBsdFfzQasnkPkzS0JaD48FIRZvXhvbHa2r0zn6mtXpW9ujfPVKTtWLUyHDVcKA-B_pTVnIBQX-BeD2TkpQGgM7zyasEBnRuyLAa91NqgrjvldQERdM5xxrbgigHcY72irbADSmgEcY4Hcu8-qaHzBIQ_oSUIRqSUndl8TBT5OVI7jTfK6o14ajd35k3H-ctjpD9vjwGl10C-QYsITZd3LFl-GJaVtffe_0CSonr8h7')",
-              }}
+            <Image
+              alt=""
+              aria-hidden="true"
+              className="object-cover object-center opacity-55"
+              fill
+              priority
+              quality={80}
+              sizes="100vw"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsdFfzQasnkPkzS0JaD48FIRZvXhvbHa2r0zn6mtXpW9ujfPVKTtWLUyHDVcKA-B_pTVnIBQX-BeD2TkpQGgM7zyasEBnRuyLAa91NqgrjvldQERdM5xxrbgigHcY72irbADSmgEcY4Hcu8-qaHzBIQ_oSUIRqSUndl8TBT5OVI7jTfK6o14ajd35k3H-ctjpD9vjwGl10C-QYsITZd3LFl-GJaVtffe_0CSonr8h7"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent" />
             <div className="relative z-10 flex flex-col max-w-xl space-y-4">
@@ -83,14 +89,14 @@ export default function HomePage() {
               </p>
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <Link
-                  className="h-12 px-7 bg-on-primary text-primary font-label-caps text-label-caps uppercase tracking-widest flex items-center justify-center space-x-2 transition-all duration-300 hover:bg-surface-dim active:scale-95 shadow-lg"
+                  className="h-12 px-7 bg-on-primary text-primary font-label-caps text-label-caps uppercase tracking-widest flex items-center justify-center space-x-2 transition-[transform,opacity] duration-300 hover:bg-surface-dim active:scale-95 shadow-lg"
                   href="/shop"
                 >
                   <span>Explore Collection</span>
                   <Icon className="text-[16px]" name="arrow_forward" />
                 </Link>
                 <button
-                  className="h-12 px-6 bg-transparent text-on-primary font-label-caps text-label-caps uppercase tracking-widest flex items-center justify-center space-x-2 transition-all duration-300 hover:bg-primary-container/40 active:scale-95"
+                  className="h-12 px-6 bg-transparent text-on-primary font-label-caps text-label-caps uppercase tracking-widest flex items-center justify-center space-x-2 transition-[transform,opacity] duration-300 hover:bg-primary-container/40 active:scale-95"
                   onClick={() => setLookbookOpen(true)}
                   type="button"
                 >
@@ -105,7 +111,7 @@ export default function HomePage() {
         {/* Lookbook Modal Overlay */}
         {lookbookOpen && (
           <div
-            className="fixed inset-0 z-50 bg-primary/80 backdrop-blur-md flex items-center justify-center p-margin animate-fade-in"
+            className="fixed inset-0 z-50 bg-primary/90 flex items-center justify-center p-margin animate-fade-in"
             onClick={(e) => {
               if (e.target === e.currentTarget) setLookbookOpen(false);
             }}
@@ -135,9 +141,13 @@ export default function HomePage() {
                 </button>
               </div>
               <div className="w-full h-52 bg-surface-container-high relative mb-4 overflow-hidden">
-                <img
+                <Image
                   alt="Bespoke watchmaker hands calibrating a balance spring with micro-tweezers under warm tungsten light in a Geneva atelier, cinematic close-up editorial, monochromatic palette."
-                  className="w-full h-full object-cover"
+                  className="object-cover"
+                  fill
+                  sizes="(min-width: 768px) 40vw, 90vw"
+                  quality={75}
+                  loading="lazy"
                   src="https://lh3.googleusercontent.com/aida-public/AB6AXuDA4mE2wPwmOzmEG2wersHuLY6S2vdWBuFLaKbW9-oVXIMflRyKp6TovrEdsdRTSe_3F1NjMK0Q8S9a1Pt1ER4sHwUdPJg8z9Rnp8SHUqIIcs7RU6KogPS9BuAhkegRMhdl_0QBWKd-9Rqn9UzgPNHZlZRgvWV9K7RZS9XJGJTyOUcd4B21ilbbQa5Zf5T1FqG_9QDuDkCWyhjHaIzKtVzikuS-CHvM2zprWRF-cGsQ"
                 />
               </div>
@@ -178,13 +188,17 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Link
-              className="group relative block overflow-hidden bg-surface-container-low transition-all duration-500 shadow-sm hover:shadow-xl"
+              className="group relative block overflow-hidden bg-surface-container-low transition-transform duration-300 shadow-sm hover:-translate-y-1"
               href="/shop"
             >
               <div className="w-full aspect-[4/5] relative overflow-hidden bg-surface-container-high">
-                <img
+                <Image
                   alt="Editorial studio photograph of an ultra-thin Swiss luxury tourbillon watch resting on raw black slate. Sapphire crystal reflection, rose gold hands, high contrast, monochrome and warm metallic hues, pristine luxury product shot."
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  fill
+                  sizes="(min-width: 640px) 50vw, 100vw"
+                  quality={75}
+                  loading="lazy"
                   src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5TQkHG4GMc4RAw-JLqS3N80O-HQfPFgxxm1OxbAPGYeLzEDGD5V6Agz3aefX6WeacatRj-wz7346XLgV2GluKr9WlpqiC8HiLCVp8npMWhtdHS5A_-Di_sBwnbOyyhtftOTL6O_IEZJZii0p-z6ZSUivJ-7vD7fxzVY_dUj7ButuPjEMsh_I3SYYwGqUmw_uKdUCYNah_vzrGpiKoaxhwVJEna3U8dLQRWSuwjNHV"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
@@ -210,13 +224,17 @@ export default function HomePage() {
             </Link>
 
             <Link
-              className="group relative block overflow-hidden bg-surface-container-low transition-all duration-500 shadow-sm hover:shadow-xl"
+              className="group relative block overflow-hidden bg-surface-container-low transition-transform duration-300 shadow-sm hover:-translate-y-1"
               href="/shop"
             >
               <div className="w-full aspect-[4/5] relative overflow-hidden bg-surface-container-high">
-                <img
+                <Image
                   alt="Editorial product photograph of a handcrafted dark espresso Italian leather weekender duffel bag and a sleek leather briefcase on travertine marble steps. Golden afternoon sunlight raking across pristine saddle stitching and solid hand-buffed brass buckles."
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  fill
+                  sizes="(min-width: 640px) 50vw, 100vw"
+                  quality={75}
+                  loading="lazy"
                   src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6yxvr1XOQPD7h27u3cSHJXUTqDnS0bQsljrrLYvxmF59Tldt02kBXvaz3su8db7H7x3x6jEnbnAw3lPFbaeSeuUAtYVWR8Q3T8obcpcBrmODSva0_vxIpQ-ebn0nNcJOiloCyCImZh80lU9B3t0-q-_08zGCqvI_ib3mygZKTL-L_U30BGcGnRzebq2bXirlKk1xVXCQkyAM4Gclo8l6xyjuVjQR3f9hcuua7C-AW"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
@@ -279,7 +297,7 @@ export default function HomePage() {
               {pills.map((pill) => (
                 <button
                   aria-pressed={activePill === pill.key}
-                  className={`px-3.5 py-2 min-h-[36px] font-label-caps text-label-caps uppercase tracking-widest transition-all ${
+                  className={`px-3.5 py-2 min-h-[36px] font-label-caps text-label-caps uppercase tracking-widest transition-colors ${
                     activePill === pill.key
                       ? "bg-primary text-on-primary"
                       : "bg-surface-container-low text-on-surface hover:bg-surface-container"
@@ -303,48 +321,28 @@ export default function HomePage() {
           >
             {curated.map((product: Product) => (
               <div
-                className="snap-start shrink-0 w-[275px] sm:w-[300px] flex flex-col bg-surface-container-lowest shadow-sm hover:shadow-lg transition-all duration-300"
+                className="snap-start shrink-0 w-[275px] sm:w-[300px] flex flex-col bg-surface-container-lowest shadow-sm transition-transform duration-300 hover:-translate-y-1"
                 key={product.slug}
               >
                 <div className="relative w-full aspect-square bg-surface-container-low overflow-hidden group">
-                  <Link
-                    aria-label={`View ${product.name}`}
-                    className="block w-full h-full"
-                    href={`/product/${product.slug}`}
-                  >
-                    <img
+                  <Link aria-label={`View ${product.name}`} className="block w-full h-full cursor-pointer" href={`/product/${product.slug}`}>
+                    <Image
                       alt={product.alt}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                       decoding="async"
+                      fill
                       loading="lazy"
+                      quality={75}
+                      sizes="300px"
                       src={product.image}
                     />
                   </Link>
-                  <button
-                    aria-pressed={Boolean(saved[product.slug])}
-                    aria-label={
-                      saved[product.slug]
-                        ? `Remove ${product.name} from your curation list`
-                        : `Save ${product.name} to your curation list`
-                    }
-                    className="wishlist-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/80 backdrop-blur-md flex items-center justify-center text-on-surface hover:text-primary transition-all shadow-sm"
-                    onClick={() => {
-                      const isSaved = !saved[product.slug];
-                      setSaved((prev) => ({ ...prev, [product.slug]: isSaved }));
-                      toast(
-                        isSaved
-                          ? "Piece saved to your private curation list."
-                          : "Item removed from your curation list.",
-                      );
-                    }}
-                    type="button"
-                  >
-                    <Icon
-                      className="text-[16px]"
-                      fill={saved[product.slug] ? 1 : 0}
-                      name={saved[product.slug] ? "bookmark" : "bookmark_border"}
-                    />
-                  </button>
+                  <WishlistToggleButton
+                    slug={product.slug}
+                    name={product.name}
+                    className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-surface-container-lowest/80 flex items-center justify-center text-on-surface hover:text-primary transition-colors shadow-sm"
+                    onToggle={handleWishlistToggle}
+                  />
                   {product.badge && (
                     <div
                       className={`absolute top-3 left-3 px-2 py-0.5 font-label-caps text-[9px] uppercase tracking-wider ${product.badge.className}`}
@@ -355,7 +353,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="p-4 flex flex-col flex-1 justify-between space-y-3">
-                  <div>
+                  <Link className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" href={`/product/${product.slug}`}>
                     <div className="flex items-center space-x-1 text-secondary mb-1">
                       {[0, 1, 2, 3, 4].map((star) => (
                         <Icon
@@ -374,35 +372,23 @@ export default function HomePage() {
                       {product.line}
                     </span>
                     <h4 className="font-title text-title text-on-surface font-semibold tracking-tight">
-                      <Link className="hover:text-primary transition-colors" href={`/product/${product.slug}`}>
-                        {product.name}
-                      </Link>
+                      {product.name}
                     </h4>
                     <p className="font-caption text-caption text-on-surface-variant line-clamp-1 mt-0.5">
                       {product.detail}
                     </p>
-                  </div>
+                  </Link>
 
                   <div className="pt-2 flex items-center justify-between border-t-0">
-                    <div className="flex flex-col">
+                    <Link className="flex flex-col rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" href={`/product/${product.slug}`}>
                       <span className="font-caption text-[10px] uppercase text-on-surface-variant">
                         Acquisition
                       </span>
                       <span className="font-price-lg text-price-lg font-medium text-primary">
                         {moneyShort(product.price)}
                       </span>
-                    </div>
-                    <button
-                      className="quick-add-btn h-11 px-4 bg-primary text-on-primary font-label-caps text-label-caps uppercase tracking-wider flex items-center space-x-1.5 hover:bg-on-surface-variant transition-colors active:scale-95"
-                      onClick={() => {
-                        add(product.slug);
-                        toast(`${product.name} added to your bag.`);
-                      }}
-                      type="button"
-                    >
-                      <Icon className="text-[15px]" name="shopping_bag" />
-                      <span>Add</span>
-                    </button>
+                    </Link>
+                    <CartQuantityControl product={product} className="text-[10px]" onAdd={() => toast(`${product.name} added to your bag.`)} />
                   </div>
                 </div>
               </div>
@@ -446,9 +432,13 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="relative w-full h-56 bg-surface-container overflow-hidden">
-                  <img
+                  <Image
                     alt="Exhibition view of watch movement mechanics with Geneva stripes, blued screws, polished perlage, gold gear train, captured with high micro photographic clarity."
-                    className="w-full h-full object-cover"
+                    className="object-cover"
+                    fill
+                    sizes="(min-width: 768px) 55vw, 100vw"
+                    quality={75}
+                    loading="lazy"
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuDle9l4aC3fLaw1EhHZXfUAp2Zd9qgPhBXp4JFxXMAZ7E3XkTq_bCG0ZX_IDHIcPgceNiw26eNJ0ilTgiuLLlby8p42kHL0AeNPdXulQOQiz6eUwhbuSnZMouM6f810vfZyQ49h4AObAu1WBoU8WxgNsdQpey6GicfMhCJkfqnbqfGouvt5P4W6rjOtmBtbychwaD1KtnwLjfUJYfa4UfyXjv7PuR9P-DK1UwoUqA-_"
                   />
                 </div>
@@ -530,13 +520,17 @@ export default function HomePage() {
           </div>
 
           <div className="relative w-full h-72 sm:h-96 overflow-hidden bg-surface-container">
-            <img
+            <Image
               alt="Black and white archival style fine art photograph of a master artisan hand-carving leather bevels in an old stone atelier with high arched windows overlooking the Rhône River in Geneva."
-              className="w-full h-full object-cover"
+              className="object-cover"
+              fill
+              sizes="(min-width: 768px) 90vw, 100vw"
+              quality={75}
+              loading="lazy"
               src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGL0wlBrhR_nY1sYsBhlR27OxDBr2ULcoJYBM1M5-dqg5Iw093hWmS5zN1oHoU4ALFyoBZdcP2Uvib-CLjuIoMq0eDo4WefM_BVjS6tfr4VykSJxaQDSgthWY690aDGpEv7NvYId9hTes8E36DJCF7rZlX-3EcPOnCDvKp-zWy9Mv04_IPzVwzTFzWmIvrthgtCLcNnYE_ZiPcn_vvIkNAEQQZvqCkNHXYP8La6SnA"
             />
             <div className="absolute inset-0 bg-primary/25" />
-            <div className="absolute bottom-4 left-4 right-4 bg-surface/90 backdrop-blur-md p-4 max-w-md shadow-lg">
+            <div className="absolute bottom-4 left-4 right-4 bg-surface/95 p-4 max-w-md shadow-lg">
               <p className="font-body-md text-body-md text-on-surface font-light italic">
                 “We make neither accessories nor instruments. We construct mechanical heirlooms
                 that carry memory through centuries.”

@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -55,9 +56,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       timer.current = setTimeout(() => setMessage(null), 260);
     }, options.action ? 6000 : 3000);
   }, []);
+  const value = useMemo(() => ({ toast }), [toast]);
 
   return (
-    <ToastContext.Provider value={{ toast }}>
+    <ToastContext.Provider value={value}>
       {children}
       <div
         aria-live="polite"

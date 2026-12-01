@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
@@ -81,8 +82,8 @@ export default function CartPage() {
                   </div>
                   <div className="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
                     <div
-                      className="bg-primary h-full transition-all duration-700 ease-out"
-                      style={{ width: `${progress}%` }}
+                      className="bg-primary h-full origin-left transition-transform duration-500 ease-out"
+                      style={{ transform: `scaleX(${progress / 100})` }}
                     />
                   </div>
                   <p className="font-caption text-caption text-on-surface-variant leading-relaxed">
@@ -100,10 +101,13 @@ export default function CartPage() {
                       key={line.key}
                     >
                       <div className="w-24 h-28 sm:w-28 sm:h-32 flex-shrink-0 bg-surface-container-low rounded overflow-hidden relative">
-                        <img
+                        <Image
                           alt={product.alt}
-                          className="w-full h-full object-cover"
+                          className="object-cover"
+                          fill
                           loading="lazy"
+                          quality={70}
+                          sizes="112px"
                           src={product.image}
                         />
                         {product.badge && (
@@ -237,7 +241,7 @@ export default function CartPage() {
 
                 {/* Promo Code Collapsible */}
                 <div className="mt-space-md">
-                  <details className="group bg-surface-container-lowest rounded-lg p-space-md shadow-sm transition-all">
+                  <details className="group bg-surface-container-lowest rounded-lg p-space-md shadow-sm">
                     <summary className="flex items-center justify-between cursor-pointer list-none">
                       <div className="flex items-center gap-2">
                         <Icon className="text-[18px] text-on-surface-variant" name="loyalty" />
@@ -293,7 +297,7 @@ export default function CartPage() {
                   <div className="flex items-center justify-between font-body-md text-[13px] text-on-surface-variant">
                     <span>Estimated Duties & Taxes</span>
                     <span className="font-caption text-caption text-on-surface-variant">
-                      Calculated at Checkout
+                      Calculated at Order
                     </span>
                   </div>
                   <div className="h-[1px] bg-surface-container-high my-1" />
@@ -318,10 +322,10 @@ export default function CartPage() {
                 <div className="flex flex-col gap-2.5 mt-space-md">
                   <Link
                     className="w-full bg-primary text-on-primary py-3.5 px-4 rounded text-center flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all shadow-md"
-                    href="/checkout"
+                    href="/order"
                   >
                     <span className="font-label-caps text-[12px] uppercase tracking-[0.16em] font-medium">
-                      Proceed to Checkout
+                      Proceed to Order
                     </span>
                     <Icon className="text-[16px]" name="arrow_forward" />
                   </Link>

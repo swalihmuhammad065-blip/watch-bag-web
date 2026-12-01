@@ -509,7 +509,7 @@ export function productSlug(name: string): string {
 }
 
 const archiveProducts: Product[] = archiveGallery
-  .map((item) => {
+  .map((item): Product | null => {
     const slug = productSlug(item.name);
     if (atelierProducts.some((product) => product.slug === slug)) return null;
     const isWatch = item.category === "watches";

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/Toast";
 import { AmbientAudioProvider } from "@/components/AmbientAudio";
 import { CartProvider } from "@/lib/cart";
+import { WishlistProvider } from "@/lib/wishlist";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -38,7 +39,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <AmbientAudioProvider>
           <CartProvider>
-            <ToastProvider>{children}</ToastProvider>
+            <WishlistProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </WishlistProvider>
           </CartProvider>
         </AmbientAudioProvider>
       </body>

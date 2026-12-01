@@ -13,7 +13,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed bottom-0 w-full z-50 lg:hidden pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.03)]"
+      className="fixed bottom-0 w-full z-50 lg:hidden pb-safe bg-surface/95 shadow-[0_-2px_12px_rgba(0,0,0,0.03)]"
     >
       <div className="h-16 px-space-xs grid grid-cols-5 items-center">
         {mobileNav.map((item) => {

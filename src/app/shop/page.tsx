@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
+import CartQuantityControl from "@/components/CartQuantityControl";
+import WishlistToggleButton from "@/components/WishlistToggleButton";
+import { useToast } from "@/components/Toast";
 import { gallery } from "@/lib/gallery";
 import { productSlug } from "@/lib/products";
 
@@ -416,15 +420,14 @@ const sortLabels: Record<string, string> = {
 
 export default function ShopPage() {
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [category, setCategory] = useState("all");
   const [material, setMaterial] = useState<string | null>(null);
   const [sort, setSort] = useState("curator");
   const [sortOpen, setSortOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [toast, setToast] = useState("");
-  const [bouncing, setBouncing] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sortRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     function onDocClick(event: MouseEvent) {
@@ -444,26 +447,27 @@ export default function ShopPage() {
   }, [drawerOpen]);
 
   function showToast(message: string) {
-    setToast(message);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(""), 2200);
+    toast(message);
   }
 
-  const visibleProducts = products
-    .filter((product) => {
-      const haystack = `${product.name} ${product.meta} ${product.footnote}`.toLowerCase();
-      const matchesQuery = query.trim() === "" || haystack.includes(query.trim().toLowerCase());
-      const matchesCategory = category === "all" || product.categories.includes(category);
-      const matchesMaterial = !material || product.material === material;
-      return matchesQuery && matchesCategory && matchesMaterial;
-    })
-    .sort((a, b) => {
-      if (sort === "price-desc") return b.price - a.price;
-      if (sort === "price-asc") return a.price - b.price;
-      if (sort === "newest") return b.added - a.added;
-      if (sort === "bestsellers") return b.sales - a.sales;
-      return 0;
-    });
+  const visibleProducts = useMemo(() => {
+    const needle = deferredQuery.trim().toLowerCase();
+    return products
+      .filter((product) => {
+        const haystack = `${product.name} ${product.meta} ${product.footnote}`.toLowerCase();
+        const matchesQuery = needle === "" || haystack.includes(needle);
+        const matchesCategory = category === "all" || product.categories.includes(category);
+        const matchesMaterial = !material || product.material === material;
+        return matchesQuery && matchesCategory && matchesMaterial;
+      })
+      .sort((a, b) => {
+        if (sort === "price-desc") return b.price - a.price;
+        if (sort === "price-asc") return a.price - b.price;
+        if (sort === "newest") return b.added - a.added;
+        if (sort === "bestsellers") return b.sales - a.sales;
+        return 0;
+      });
+  }, [deferredQuery, category, material, sort]);
 
   function resetCatalogue() {
     setQuery("");
@@ -478,7 +482,7 @@ export default function ShopPage() {
       <div className="flex flex-col w-full">
         {/* Search & Atelier Context Bar */}
         <section className="px-margin pt-space-md pb-space-sm">
-          <div className="relative flex items-center bg-surface-container-low rounded-lg p-space-xs transition-all focus-within:bg-surface-container">
+          <div className="relative flex items-center bg-surface-container-low rounded-lg p-space-xs transition-colors focus-within:bg-surface-container">
             <Icon className="text-[20px] text-on-surface-variant ml-space-xs mr-space-xs select-none" name="search" />
             <input
               autoComplete="off"
@@ -522,7 +526,7 @@ export default function ShopPage() {
               const active = category === item.key;
               return (
                 <button
-                  className={`category-chip shrink-0 px-space-md py-2 font-label-caps text-label-caps uppercase tracking-wider rounded-none transition-all ${
+                  className={`category-chip shrink-0 px-space-md py-2 font-label-caps text-label-caps uppercase tracking-wider rounded-none transition-colors ${
                     active
                       ? "bg-primary text-on-primary shadow-sm"
                       : "bg-surface-container-low hover:bg-surface-container text-on-surface"
@@ -603,14 +607,18 @@ export default function ShopPage() {
 
         {/* Luxury Product Grid */}
         <section className="px-margin py-space-xs">
-          <div className="grid grid-cols-2 gap-x-space-sm gap-y-space-lg">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-space-sm gap-y-space-lg">
             {visibleProducts.map((product) => (
               <article className="product-item flex flex-col group" key={product.name}>
                 <div className="relative w-full aspect-[4/5] bg-surface-container-low overflow-hidden">
-                  <Link className="block w-full h-full" href={`/product/${productSlug(product.name)}`}>
-                    <img
+                  <Link aria-label={`View ${product.name}`} className="block w-full h-full cursor-pointer" href={`/product/${productSlug(product.name)}`}>
+                    <Image
                       alt={product.alt}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                      fill
+                      loading="lazy"
+                      quality={75}
+                      sizes="(min-width: 1024px) 24vw, (min-width: 640px) 50vw, 100vw"
                       src={product.image}
                     />
                     {product.badge && (
@@ -623,23 +631,20 @@ export default function ShopPage() {
                       </div>
                     )}
                   </Link>
-                  <button
-                    aria-label={`Add ${product.name} to Bag`}
-                    className={`quick-add-btn absolute bottom-2 right-2 w-9 h-9 bg-surface-container-lowest/90 backdrop-blur-md text-on-surface flex items-center justify-center hover:bg-primary hover:text-on-primary shadow-sm transition-all ${
-                      bouncing === product.name ? "scale-125 bg-primary text-on-primary" : ""
-                    }`}
-                    onClick={() => {
-                      setBouncing(product.name);
-                      setTimeout(() => setBouncing(null), 220);
-                      showToast("Added to Collection Bag");
-                    }}
-                    type="button"
-                  >
-                    <Icon className="text-[18px]" name="add" />
-                  </button>
+                  <WishlistToggleButton
+                    slug={productSlug(product.name)}
+                    name={product.name}
+                    className="absolute top-2 right-2 z-20 w-9 h-9 rounded-full bg-surface-container-lowest/90 text-on-surface hover:text-primary flex items-center justify-center shadow-sm"
+                  />
+                  <CartQuantityControl
+                    product={{ slug: productSlug(product.name), name: product.name }}
+                    compact
+                    className="absolute bottom-2 right-2 z-10 w-[112px] bg-surface-container-lowest/95 text-on-surface shadow-sm hover:bg-primary hover:text-on-primary"
+                    onAdd={() => showToast("Added to Collection Bag")}
+                  />
                 </div>
 
-                <div className="pt-space-xs flex flex-col flex-1">
+                <Link className="pt-space-xs flex flex-col flex-1 cursor-pointer rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" href={`/product/${productSlug(product.name)}`}>
                   <span className="font-label-caps text-[9px] text-on-surface-variant uppercase tracking-widest">
                     {product.meta}
                   </span>
@@ -660,7 +665,7 @@ export default function ShopPage() {
                       {product.footnote}
                     </span>
                   </div>
-                </div>
+                </Link>
               </article>
             ))}
           </div>
@@ -706,7 +711,7 @@ export default function ShopPage() {
 
         {/* Filter Drawer Modal Overlay */}
         <div
-          className={`fixed inset-0 bg-primary/40 backdrop-blur-xs z-50 transition-opacity duration-300 ${
+          className={`fixed inset-0 bg-primary/50 z-50 transition-opacity duration-300 ${
             drawerOpen ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
           onClick={(e) => {
@@ -745,7 +750,7 @@ export default function ShopPage() {
                     const active = material === option.key;
                     return (
                       <button
-                        className={`filter-pill-opt px-space-sm py-2 font-caption text-caption flex items-center justify-between active:scale-95 transition-all ${
+                        className={`filter-pill-opt px-space-sm py-2 font-caption text-caption flex items-center justify-between active:scale-95 transition-colors ${
                           active ? "bg-primary text-on-primary" : "bg-surface-container-low text-on-surface"
                         }`}
                         key={option.key}
@@ -837,15 +842,6 @@ export default function ShopPage() {
           </div>
         </div>
 
-        {/* Toast Micro-Interaction Notification */}
-        <aside
-          className={`fixed bottom-20 left-1/2 -translate-x-1/2 bg-primary text-on-primary px-space-md py-2 rounded-full shadow-2xl flex items-center space-x-2 z-50 pointer-events-none transition-opacity duration-300 ${
-            toast ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <Icon className="text-[16px] text-secondary-fixed" name="check_circle" />
-          <span className="font-caption text-caption uppercase tracking-wider">{toast}</span>
-        </aside>
       </div>
     </Shell>
   );

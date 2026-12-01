@@ -118,7 +118,7 @@ export default function ContactPage() {
               </span>
             </div>
             <p className="font-body-md text-caption text-on-surface-variant">
-              Available 24/7 for VIP consultations & instant checkout verification.
+              Available 24/7 for VIP consultations &amp; instant order verification.
             </p>
             <div className="grid grid-cols-2 gap-space-xs pt-space-xs">
               <a

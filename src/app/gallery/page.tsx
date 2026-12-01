@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
+import WishlistToggleButton from "@/components/WishlistToggleButton";
 import { gallery } from "@/lib/gallery";
 import { productSlug } from "@/lib/products";
 
@@ -46,7 +48,7 @@ export default function GalleryPage() {
                   : gallery.filter((piece) => piece.category === item.key).length;
               return (
                 <button
-                  className={`category-chip shrink-0 px-space-md py-2 font-label-caps text-label-caps uppercase tracking-wider transition-all ${
+                  className={`category-chip shrink-0 px-space-md py-2 font-label-caps text-label-caps uppercase tracking-wider transition-colors ${
                     active
                       ? "bg-primary text-on-primary shadow-sm"
                       : "bg-surface-container-low hover:bg-surface-container text-on-surface"
@@ -71,15 +73,23 @@ export default function GalleryPage() {
             {visible.map((item) => (
               <article className="group flex flex-col" key={item.name}>
                 <div className="relative w-full aspect-[4/5] bg-surface-container-low overflow-hidden">
-                  <Link aria-label={`View ${item.name}`} className="block h-full w-full" href={`/product/${productSlug(item.name)}`}>
-                    <img
+                  <div className="block h-full w-full">
+                    <Image
                       alt={item.alt}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                      fill
                       loading="lazy"
+                      quality={75}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       src={item.src}
                     />
-                  </Link>
-                  <span className="absolute top-2 left-2 px-2 py-0.5 bg-surface-container-lowest/90 backdrop-blur-md font-label-caps text-[9px] uppercase tracking-widest text-on-surface">
+                  </div>
+                  <WishlistToggleButton
+                    slug={productSlug(item.name)}
+                    name={item.name}
+                    className="absolute top-2 right-2 z-20 w-9 h-9 rounded-full bg-surface-container-lowest/90 text-on-surface hover:text-primary flex items-center justify-center shadow-sm"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 bg-surface-container-lowest/95 font-label-caps text-[9px] uppercase tracking-widest text-on-surface">
                     {item.category === "watches" ? "Timepiece" : "Leather"}
                   </span>
                 </div>

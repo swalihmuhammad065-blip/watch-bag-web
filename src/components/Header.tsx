@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 import { useAmbientAudio } from "./AmbientAudio";
 import Icon from "./Icon";
 import { isActivePath, primaryNav } from "./nav";
@@ -18,6 +19,7 @@ export default function Header({ title, eyebrow = "Collection", back = false, sh
   const router = useRouter();
   const pathname = usePathname();
   const { count, hydrated } = useCart();
+  const wishlist = useWishlist();
   const { playing, toggle } = useAmbientAudio();
 
   function goBack() {
@@ -29,7 +31,7 @@ export default function Header({ title, eyebrow = "Collection", back = false, sh
   }
 
   return (
-    <header className="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <header className="fixed top-0 w-full z-50 pt-safe bg-surface/95 shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
       <div className="mx-auto w-full max-w-7xl h-16 px-margin flex items-center justify-between gap-3">
         <div className="flex items-center space-x-space-xs shrink-0 min-w-0">
           {back && (
@@ -87,6 +89,7 @@ export default function Header({ title, eyebrow = "Collection", back = false, sh
             <Icon name="search" className="text-[20px]" />
           </Link>
           {showBag && (
+            <>
             <Link
               aria-label={hydrated && count > 0 ? `Boutique bag, ${count} items` : "Boutique bag, empty"}
               className="w-11 h-11 relative flex items-center justify-center text-on-surface hover:text-primary transition-colors"
@@ -99,6 +102,19 @@ export default function Header({ title, eyebrow = "Collection", back = false, sh
                 </span>
               )}
             </Link>
+            <Link
+              aria-label={wishlist.hydrated && wishlist.count > 0 ? `Saved items, ${wishlist.count} products` : "Saved items"}
+              className="w-11 h-11 relative flex items-center justify-center text-on-surface hover:text-primary transition-colors"
+              href="/saved"
+            >
+              <Icon name={pathname === "/saved" ? "bookmark" : "bookmark_border"} className="text-[20px]" fill={pathname === "/saved" ? 1 : 0} />
+              {wishlist.hydrated && wishlist.count > 0 && (
+                <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 bg-primary text-on-primary font-caption text-[9px] flex items-center justify-center rounded-full">
+                  {wishlist.count > 9 ? "9+" : wishlist.count}
+                </span>
+              )}
+            </Link>
+            </>
           )}
           <Link
             aria-label="Contact your concierge"
