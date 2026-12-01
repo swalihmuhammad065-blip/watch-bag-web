@@ -26,6 +26,10 @@ export default function HomePage() {
   const handleWishlistToggle = useCallback((willBeSaved: boolean) => {
     toast(willBeSaved ? "Piece saved to your private curation list." : "Item removed from your curation list.");
   }, [toast]);
+  const addedNotices = useMemo(
+    () => new Map(products.map((product) => [product.slug, () => toast(`${product.name} added to your bag.`)] as const)),
+    [toast],
+  );
 
   const curated = useMemo(() => {
     const base = products;
@@ -388,7 +392,7 @@ export default function HomePage() {
                         {moneyShort(product.price)}
                       </span>
                     </Link>
-                    <CartQuantityControl product={product} className="text-[10px]" onAdd={() => toast(`${product.name} added to your bag.`)} />
+                    <CartQuantityControl product={product} className="text-[10px]" onAdd={addedNotices.get(product.slug)} />
                   </div>
                 </div>
               </div>

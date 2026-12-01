@@ -28,7 +28,7 @@ export default function SavedPage() {
             <Icon className="text-[34px] text-on-surface-variant" name="bookmark_border" />
             <h3 className="font-headline-sm text-headline-sm text-on-surface">Nothing saved yet</h3>
             <p className="font-body-md text-body-md text-on-surface-variant">Use the bookmark on any piece to keep it here.</p>
-            <Link className="mt-1 bg-primary text-on-primary px-6 py-3 font-label-caps text-label-caps uppercase tracking-[0.16em] hover:opacity-90 transition-all" href="/shop">Explore the Collection</Link>
+            <Link className="mt-1 bg-primary text-on-primary px-6 py-3 font-label-caps text-label-caps uppercase tracking-[0.16em] hover:opacity-90 transition-[transform,opacity]" href="/shop">Explore the Collection</Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md">

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { memo, useState, type MouseEvent } from "react";
 import { useCartActions, useCartLine } from "@/lib/cart";
 import type { Product } from "@/lib/products";
 
-export default function CartQuantityControl({
+function CartQuantityControl({
   product,
   className = "",
   compact = false,
@@ -67,3 +67,11 @@ export default function CartQuantityControl({
     </div>
   );
 }
+
+export default memo(CartQuantityControl, (previous, next) =>
+  previous.product.slug === next.product.slug &&
+  previous.product.name === next.product.name &&
+  previous.className === next.className &&
+  previous.compact === next.compact &&
+  previous.onAdd === next.onAdd,
+);

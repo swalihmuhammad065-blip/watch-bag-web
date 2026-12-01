@@ -67,7 +67,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         role="status"
       >
         <div
-          className={`flex items-center gap-3 bg-primary text-on-primary px-space-md py-3 shadow-2xl pointer-events-auto transition-all duration-300 ${
+          className={`flex items-center gap-3 bg-primary text-on-primary px-space-md py-3 shadow-2xl pointer-events-auto transition-[transform,opacity] duration-300 ${
             visible
               ? "animate-toast-in opacity-100"
               : "opacity-0 translate-y-3"

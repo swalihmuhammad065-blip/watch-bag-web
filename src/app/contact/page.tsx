@@ -98,7 +98,7 @@ export default function ContactPage() {
             </span>
           </div>
 
-          <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-sm transition-all hover:bg-surface-container-low">
+          <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-sm transition-colors hover:bg-surface-container-low">
             <div className="flex items-start justify-between">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface">
@@ -145,7 +145,7 @@ export default function ContactPage() {
           </div>
 
           <a
-            className="block bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-xs transition-all hover:bg-surface-container-low group"
+            className="block bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-xs transition-colors hover:bg-surface-container-low group"
             href="mailto:swalihmuhammad065@gmail.com"
           >
             <div className="flex items-start justify-between">
@@ -173,7 +173,7 @@ export default function ContactPage() {
           </a>
 
           <a
-            className="block bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-xs transition-all hover:bg-surface-container-low group"
+            className="block bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-xs transition-colors hover:bg-surface-container-low group"
             href="https://instagram.com/_swalieee"
             rel="noopener"
             target="_blank"

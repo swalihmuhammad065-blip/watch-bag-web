@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Shell from "@/components/Shell";
 import CartQuantityControl from "@/components/CartQuantityControl";
@@ -428,6 +428,7 @@ export default function ShopPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const sortRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const showAddedToast = useCallback(() => toast("Added to Collection Bag"), [toast]);
 
   useEffect(() => {
     function onDocClick(event: MouseEvent) {
@@ -640,7 +641,7 @@ export default function ShopPage() {
                     product={{ slug: productSlug(product.name), name: product.name }}
                     compact
                     className="absolute bottom-2 right-2 z-10 w-[112px] bg-surface-container-lowest/95 text-on-surface shadow-sm hover:bg-primary hover:text-on-primary"
-                    onAdd={() => showToast("Added to Collection Bag")}
+                    onAdd={showAddedToast}
                   />
                 </div>
 

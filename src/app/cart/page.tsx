@@ -56,7 +56,7 @@ export default function CartPage() {
               piece of maroquinerie.
             </p>
             <Link
-              className="mt-1 bg-primary text-on-primary px-6 py-3 font-label-caps text-label-caps uppercase tracking-[0.16em] hover:opacity-90 active:scale-[0.99] transition-all"
+              className="mt-1 bg-primary text-on-primary px-6 py-3 font-label-caps text-label-caps uppercase tracking-[0.16em] hover:opacity-90 active:scale-[0.99] transition-[transform,opacity]"
               href="/shop"
             >
               Explore the Collection
@@ -261,7 +261,7 @@ export default function CartPage() {
                         type="text"
                       />
                       <button
-                        className="bg-primary text-on-primary font-label-caps text-label-caps uppercase px-4 py-2 rounded hover:opacity-90 active:scale-[0.98] transition-all"
+                        className="bg-primary text-on-primary font-label-caps text-label-caps uppercase px-4 py-2 rounded hover:opacity-90 active:scale-[0.98] transition-[transform,opacity]"
                         type="button"
                       >
                         Apply
@@ -321,7 +321,7 @@ export default function CartPage() {
                 {/* Primary & Direct Actions */}
                 <div className="flex flex-col gap-2.5 mt-space-md">
                   <Link
-                    className="w-full bg-primary text-on-primary py-3.5 px-4 rounded text-center flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all shadow-md"
+                    className="w-full bg-primary text-on-primary py-3.5 px-4 rounded text-center flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-[transform,opacity] shadow-md"
                     href="/order"
                   >
                     <span className="font-label-caps text-[12px] uppercase tracking-[0.16em] font-medium">
@@ -331,7 +331,7 @@ export default function CartPage() {
                   </Link>
 
                   <a
-                    className="w-full bg-surface-container-lowest text-on-surface py-3 px-4 rounded text-center flex items-center justify-center gap-2 hover:bg-surface-container-low active:scale-[0.99] transition-all shadow-sm"
+                    className="w-full bg-surface-container-lowest text-on-surface py-3 px-4 rounded text-center flex items-center justify-center gap-2 hover:bg-surface-container-low active:scale-[0.99] transition-[transform,opacity] shadow-sm"
                     href={waLink(`Hello Atelier, I would like to reserve my bag items totaling ${money(subtotal)}.`)}
                     rel="noopener noreferrer"
                     target="_blank"
